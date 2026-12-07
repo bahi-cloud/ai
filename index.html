@@ -3115,8 +3115,8 @@ async function render(){
   const list=await collect(),el=$$('fpList');
   $$('fpNote').textContent=(WS.active&&WS.mode==='fs'?'📂 مجلد القرص الحقيقي ("'+WS.name+'") غير معروض هنا ولا يُمس أبداً. ':'')+'الملفات المعروضة مخزّنة داخل المتصفح فقط (OPFS، قاعدة نماذج 3D، الذاكرة).';
   if(!list.length){el.innerHTML='<div class="fp-empty">لا توجد ملفات في تخزين المتصفح ✨</div>';return}
-  el.innerHTML=list.map((f,i)=>`<div class="fp-row" data-i="${i}"><span class="nm" title="${E(f.path)}" data-a="v">${E(f.path)}</span><span class="sr">${E([...f.srcs].join('+'))}</span><span class="sz">${fmt(f.size)}</span><button data-a="v">👁</button><button class="d" data-a="d">🗑</button></div>`).join('');
-  el.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=list[+b.closest('.fp-row').dataset.i];b.dataset.a==='v'?preview(f):delOne(f)};
+  el.innerHTML=list.map((f,i)=>`<div class="fp-row" data-i="${i}"><span class="nm" title="${E(f.path)}" data-a="v">${E(f.path)}</span><span class="sr">${E([...f.srcs].join('+'))}</span><span class="sz">${fmt(f.size)}</span><button data-a="g" title="تنزيل">⬇</button><button data-a="v">👁</button><button class="d" data-a="d">🗑</button></div>`).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=list[+b.closest('.fp-row').dataset.i];b.dataset.a==='v'?preview(f):b.dataset.a==='g'?dlFile(f):delOne(f)};
 }
 async function getBytes(f){
   const x=X();
@@ -3128,6 +3128,7 @@ async function getBytes(f){
   throw new Error('تعذّرت قراءة الملف');
 }
 const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',flac:'audio/flac',aac:'audio/aac',mp4:'video/mp4',webm:'video/webm'};
+async function dlFile(f){try{const u8=await getBytes(f),nm=f.path.split('/').pop(),ex=(nm.split('.').pop()||'').toLowerCase(),mt=MIME[ex]||{pdf:'application/pdf',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',txt:'text/plain'}[ex]||'application/octet-stream',u=URL.createObjectURL(new Blob([u8],{type:mt})),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);toast('⬇ '+nm)}catch(e){toast('❌ تعذّر التنزيل: '+(e&&e.message||e))}}
 async function preview(f){
   freeUrls();const pv=$$('fpPv'),ext=(f.path.split('.').pop()||'').toLowerCase();
   pv.innerHTML='<div class="fp-pv">… تحميل</div>';
